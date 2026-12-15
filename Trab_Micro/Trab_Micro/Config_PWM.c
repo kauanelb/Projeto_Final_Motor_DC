@@ -12,18 +12,12 @@
 int main(void) {
 	
 	DDRD |= (1 << PD6);       // D6 (OC0A) como saída do Timer0.
-	DDRB |= (1 << PB3);       // D11 (OC2A) como saída do Timer2.
 
 	// Timer0 em Fast PWM de 8 bits, com saída não invertida no D6.
 	TCCR0A = (1 << COM0A1) | (1 << WGM01) | (1 << WGM00);
 	TCCR0B = (1 << CS01) | (1 << CS00);  // Inicia o Timer0 com prescaler de 64.
 
-	// Timer2 em Fast PWM de 8 bits, com saída não invertida no D11.
-	TCCR2A = (1 << COM2A1) | (1 << WGM21) | (1 << WGM20);
-	TCCR2B = (1 << CS22);                // Inicia o Timer2 com prescaler de 64.
-
 	OCR0A = 0;  // Começa a rampa no menor valor do PWM do D6.
-	OCR2A = 0;  // Mantém o D11 com pulsos estreitos, sem participar da rampa.
 
 	// A cada 10 ms, aumenta um passo na largura do pulso do D6.
 	for (int i = 0; i <= 255; i++) {
