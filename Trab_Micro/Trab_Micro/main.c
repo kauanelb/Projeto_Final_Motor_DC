@@ -20,8 +20,24 @@ void PWM_config(){
 	DDRD |= (1<<DDD6);
 }
 
+// CONFIGURACAO DA UART
+void UART_config(){
+
+	UCSR0A = (0<<U2X0);
+
+	UCSR0B = (1<<RXEN0)|(1<<TXEN0)|(1<<RXCIE0);
+
+	UCSR0C = (0<<UMSEL01)|(0<<UMSEL00)
+	|(0<<UPM01)|(0<<UPM00)|(0<<USBS0)
+	|(1<<UCSZ01)|(1<<UCSZ00);
+
+	UBRR0 = 103;
+}
+
+
 int main(void){
 	PWM_config();
+	UART_config();
 	while(1){
 	}
 }
