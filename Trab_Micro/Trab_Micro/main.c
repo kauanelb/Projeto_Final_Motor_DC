@@ -90,6 +90,31 @@ void UART_config(){
 	UBRR0 = 103;
 }
 
+// ENVIAR UM BYTE PELA UART
+
+void UART_send_byte(uint8_t byte){
+
+	while((UCSR0A & (1<<UDRE0)) == 0);
+
+	UDR0 = byte;
+}
+
+// ENVIAR UMA STRING PELA UART
+
+void UART_send_string(const char *texto){
+
+	const char *ponteiroMensagem = texto;
+
+	while(*ponteiroMensagem != 0){
+
+		UART_send_byte(*ponteiroMensagem);
+
+		ponteiroMensagem++;
+	}
+}
+
+
+
 
 int main(void){
 	PWM_config();
