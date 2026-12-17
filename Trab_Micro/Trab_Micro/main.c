@@ -1,16 +1,38 @@
-/*
-* main.c
-* Created: 11/26/2026 10:58:00 AM
-*  Author: kauanelb e willianads-max*/
-//Implementação de um sistema de controle com interface com a porta serial do computador que tem por objetivo acionar um motor DC com velocidade controlada.//Motor CC da bancada, CH5 - 5 e 6, liga em duas saidas PWM do arduino
-
 #define F_CPU 16000000UL
-#include <xc.h>
+
+#include <xc.h>             
 #include <stdint.h>
 #include <avr/interrupt.h>
 
+// Tamanho do buffer de recepcao (maximo de 19 caracteres + 1 para o '\0')
+#define RX_BUFFER_SIZE 20
+
+// Recepcao da UART
+volatile char gMensagem[RX_BUFFER_SIZE]; // Vetor onde o texto recebido é montado
+volatile uint8_t gContadorRecepcao = 0;  // Posição atual de escrita no vetor
+volatile uint8_t gMensagemPronta = 0;    // 1 = chegou uma linha completa (terminada em \n)
+
+//Sensor
+volatile uint16_t gContadorPulsos = 0;
+
+// CONFIGURACAO DA UART
+
+void UART_config(){
+
+	UCSR0A = (0<<U2X0);  //Registrador de controle e status A da UART, habilita para trabalhar em modo normal
+
+	UCSR0B = (1<<RXEN0)|(1<<TXEN0)|(1<<RXCIE0);
+
+	UCSR0C = (0<<UMSEL01)|(0<<UMSEL00)
+	|(0<<UPM01)|(0<<UPM00)|(0<<USBS0)
+	|(1<<UCSZ01)|(1<<UCSZ00);
+
+	UBRR0 = 103;
+}
+
 
 // CONFIGURACAO DO PWM
+
 void PWM_config(){
 
 	TCCR0A = (0<<COM0A0)|(1<<COM0A1)
@@ -23,6 +45,7 @@ void PWM_config(){
 
 	DDRD |= (1<<DDD6);
 }
+
 
 // DEFINIR PERCENTUAL DO PWM
 
@@ -44,6 +67,7 @@ void PWM_setDuty(uint8_t percentual){
 	}
 }
 
+
 // CONFIGURACAO DO SENSOR
 
 void Sensor_config(){
@@ -56,6 +80,7 @@ void Sensor_config(){
 
 	EIMSK |= (1<<INT0);
 }
+
 
 // CONFIGURACAO DO TIMER1
 
@@ -75,21 +100,6 @@ void Timer1_config(){
 }
 
 
-
-// CONFIGURACAO DA UART
-void UART_config(){
-
-	UCSR0A = (0<<U2X0);
-
-	UCSR0B = (1<<RXEN0)|(1<<TXEN0)|(1<<RXCIE0);
-	
-	UCSR0C = (0<<UMSEL01)|(0<<UMSEL00)
-			|(0<<UPM01)|(0<<UPM00)|(0<<USBS0)
-			|(1<<UCSZ01)|(1<<UCSZ00);
-
-	UBRR0 = 103;
-}
-
 // ENVIAR UM BYTE PELA UART
 
 void UART_send_byte(uint8_t byte){
@@ -98,6 +108,7 @@ void UART_send_byte(uint8_t byte){
 
 	UDR0 = byte;
 }
+
 
 // ENVIAR UMA STRING PELA UART
 
@@ -112,6 +123,7 @@ void UART_send_string(const char *texto){
 		ponteiroMensagem++;
 	}
 }
+
 
 // ENVIAR NUMERO PELA UART
 
@@ -139,6 +151,7 @@ void UART_send_number(uint32_t numero){
 	}
 }
 
+
 // INTERRUPCAO DO SENSOR
 
 ISR(INT0_vect){
@@ -146,16 +159,49 @@ ISR(INT0_vect){
 	gContadorPulsos++;
 }
 
+// INTERRUPCAO DA UART
+
+ISR(USART_RX_vect){
+
+	char caractereRecebido = UDR0;
+
+	if(gMensagemPronta == 0){
+
+		if(caractereRecebido == '\n'){
+
+			gMensagem[gContadorRecepcao] = '\0';
+
+			gMensagemPronta = 1;
+
+			gContadorRecepcao = 0;
+		}
+
+		else if(caractereRecebido != '\r'){
+
+			if(gContadorRecepcao < RX_BUFFER_SIZE - 1){
+
+				gMensagem[gContadorRecepcao] = caractereRecebido;
+
+				gContadorRecepcao++;
+			}
+		}
+	}
+}
 
 
 
 int main(void){
-	PWM_config();
-	UART_config();
-	Sensor_config();
-	Timer1_config();
-	 
-	while(1){
-	}
-}
 
+    // Configura os quatro perifericos
+    UART_config();
+
+    PWM_config();
+
+    Sensor_config();
+
+    Timer1_config();
+	
+	
+}
+	
+	
