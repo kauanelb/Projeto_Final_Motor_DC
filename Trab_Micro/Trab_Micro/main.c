@@ -57,6 +57,23 @@ void Sensor_config(){
 	EIMSK |= (1<<INT0);
 }
 
+// CONFIGURACAO DO TIMER1
+
+void Timer1_config(){
+
+	TCCR1A = 0;
+
+	TCCR1B = (1<<WGM12);
+
+	TCCR1B |= (1<<CS12)|(1<<CS10);
+
+	TCNT1 = 0;
+
+	OCR1A = 15624;
+
+	TIMSK1 |= (1<<OCIE1A);
+}
+
 
 
 // CONFIGURACAO DA UART
@@ -65,10 +82,10 @@ void UART_config(){
 	UCSR0A = (0<<U2X0);
 
 	UCSR0B = (1<<RXEN0)|(1<<TXEN0)|(1<<RXCIE0);
-
+	
 	UCSR0C = (0<<UMSEL01)|(0<<UMSEL00)
-	|(0<<UPM01)|(0<<UPM00)|(0<<USBS0)
-	|(1<<UCSZ01)|(1<<UCSZ00);
+			|(0<<UPM01)|(0<<UPM00)|(0<<USBS0)
+			|(1<<UCSZ01)|(1<<UCSZ00);
 
 	UBRR0 = 103;
 }
@@ -77,7 +94,8 @@ void UART_config(){
 int main(void){
 	PWM_config();
 	UART_config();
-	 Sensor_config();
+	Sensor_config();
+	Timer1_config();
 	 
 	while(1){
 	}
