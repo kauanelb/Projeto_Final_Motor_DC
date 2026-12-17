@@ -113,6 +113,39 @@ void UART_send_string(const char *texto){
 	}
 }
 
+// ENVIAR NUMERO PELA UART
+
+void UART_send_number(uint32_t numero){
+
+	char bufferNumero[10];
+
+	uint8_t indice = 0;
+
+	do{
+
+		bufferNumero[indice] = '0' + (numero % 10);
+
+		numero = numero / 10;
+
+		indice++;
+
+	}while(numero > 0 && indice < 10);
+
+	while(indice > 0){
+
+		indice--;
+
+		UART_send_byte(bufferNumero[indice]);
+	}
+}
+
+// INTERRUPCAO DO SENSOR
+
+ISR(INT0_vect){
+
+	gContadorPulsos++;
+}
+
 
 
 
