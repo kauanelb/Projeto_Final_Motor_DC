@@ -14,6 +14,12 @@ volatile uint8_t gMensagemPronta = 0;    // 1 = chegou uma linha completa (termi
 
 //Sensor
 volatile uint16_t gContadorPulsos = 0;
+volatile uint32_t gRPM = 0;
+
+// Variáveis PWM
+volatile uint8_t gCicloPWM = 0;
+volatile uint8_t gCicloPWMAlvo = 0;
+volatile uint8_t gEnviaRelatorio = 0;
 
 // CONFIGURACAO DA UART
 
@@ -188,7 +194,43 @@ ISR(USART_RX_vect){
 	}
 }
 
+// INTERRUPÇÃO DO TIMER1
+ISR(TIMER1_COMPA_vect){
 
+	gRPM = (uint32_t)gContadorPulsos * 60;
+
+	gContadorPulsos = 0;
+
+	if(gCicloPWM < gCicloPWMAlvo){
+
+		if(gCicloPWMAlvo - gCicloPWM >= 5){
+
+			gCicloPWM += 5;
+		}
+
+		else{
+
+			gCicloPWM = gCicloPWMAlvo;
+		}
+	}
+
+	else if(gCicloPWM > gCicloPWMAlvo){
+
+		if(gCicloPWM - gCicloPWMAlvo >= 5){
+
+			gCicloPWM -= 5;
+		}
+
+		else{
+
+			gCicloPWM = gCicloPWMAlvo;
+		}
+	}
+
+	PWM_setDuty(gCicloPWM);
+
+	gEnviaRelatorio = 1;
+}
 
 int main(void){
 
@@ -201,7 +243,12 @@ int main(void){
 
     Timer1_config();
 	
+	sei();
 	
+	while(1){
+		
+		
+	}
 }
 	
 	
