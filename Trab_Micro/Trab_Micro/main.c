@@ -58,17 +58,12 @@ void PWM_config(){
 void PWM_setDuty(uint8_t percentual){
 
 	if(percentual == 0){
-
 		OCR0A = 0;
 	}
-
 	else if(percentual >= 100){
-
 		OCR0A = 255;
 	}
-
 	else{
-
 		OCR0A = (uint8_t)((percentual * 255) / 100);
 	}
 }
@@ -111,7 +106,6 @@ void Timer1_config(){
 void UART_send_byte(uint8_t byte){
 
 	while((UCSR0A & (1<<UDRE0)) == 0);
-
 	UDR0 = byte;
 }
 
@@ -136,23 +130,16 @@ void UART_send_string(const char *texto){
 void UART_send_number(uint32_t numero){
 
 	char bufferNumero[10];
-
 	uint8_t indice = 0;
 
 	do{
-
 		bufferNumero[indice] = '0' + (numero % 10);
-
 		numero = numero / 10;
-
 		indice++;
 
 	}while(numero > 0 && indice < 10);
-
 	while(indice > 0){
-
 		indice--;
-
 		UART_send_byte(bufferNumero[indice]);
 	}
 }
@@ -161,7 +148,6 @@ void UART_send_number(uint32_t numero){
 // INTERRUPCAO DO SENSOR
 
 ISR(INT0_vect){
-
 	gContadorPulsos++;
 }
 
@@ -174,20 +160,15 @@ ISR(USART_RX_vect){
 	if(gMensagemPronta == 0){
 
 		if(caractereRecebido == '\n'){
-
 			gMensagem[gContadorRecepcao] = '\0';
-
 			gMensagemPronta = 1;
-
 			gContadorRecepcao = 0;
 		}
 
 		else if(caractereRecebido != '\r'){
 
 			if(gContadorRecepcao < RX_BUFFER_SIZE - 1){
-
 				gMensagem[gContadorRecepcao] = caractereRecebido;
-
 				gContadorRecepcao++;
 			}
 		}
@@ -198,31 +179,22 @@ ISR(USART_RX_vect){
 ISR(TIMER1_COMPA_vect){
 
 	gRPM = (uint32_t)gContadorPulsos * 60;
-
 	gContadorPulsos = 0;
 
 	if(gCicloPWM < gCicloPWMAlvo){
 
 		if(gCicloPWMAlvo - gCicloPWM >= 5){
-
 			gCicloPWM += 5;
 		}
-
 		else{
-
 			gCicloPWM = gCicloPWMAlvo;
 		}
 	}
-
 	else if(gCicloPWM > gCicloPWMAlvo){
-
 		if(gCicloPWM - gCicloPWMAlvo >= 5){
-
 			gCicloPWM -= 5;
 		}
-
 		else{
-
 			gCicloPWM = gCicloPWMAlvo;
 		}
 	}
@@ -234,20 +206,62 @@ ISR(TIMER1_COMPA_vect){
 
 int main(void){
 
-    // Configura os quatro perifericos
+    // Configura os perifericos
     UART_config();
-
     PWM_config();
-
     Sensor_config();
-
     Timer1_config();
 	
 	sei();
 	
 	while(1){
 		
-		
+		 if(gMensagemPronta){
+
+			 uint16_t percentualRecebido = 0;
+			 uint8_t indice = 0;
+			 uint8_t negativo = 0;
+			 uint8_t valido = 1;
+
+			 if(gMensagem[0] == '-'){
+				 negativo = 1;
+				 indice = 1;
+			 }
+
+			 if(gMensagem[indice] == '\0'){
+				 valido = 0;
+			 }
+
+			 while(gMensagem[indice] != '\0'){
+
+				 if(gMensagem[indice] >= '0' && gMensagem[indice] <= '9'){
+
+					 if(percentualRecebido <= 100){
+						 percentualRecebido = percentualRecebido * 10
+						 + (gMensagem[indice] - '0');
+					 }
+				 }
+				 else{
+					 valido = 0;
+				 }
+				 indice++;
+			 }
+
+			 if(valido == 0){
+				 UART_send_string("Comando invalido\r\n");
+			 }
+			 else if(negativo){
+				 UART_send_string("Percentual inferior a 0%\r\n");
+			 }
+			 else if(percentualRecebido > 100){
+				 UART_send_string("Percentual maior que 100%\r\n");
+			 }
+			 else{
+				 gCicloPWMAlvo = (uint8_t)percentualRecebido;
+				 UART_send_string("PWM atualizado! Aceleracao gradual ativada.\r\n");
+			 }
+			 gMensagemPronta = 0;
+		 }
 	}
 }
 	
