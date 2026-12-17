@@ -1,10 +1,14 @@
 /*
 * main.c
 * Created: 11/26/2026 10:58:00 AM
-*  Author: kauanelb e willianads-max*/
-//Implementação de um sistema de controle com interface com a porta serial do computador que tem por objetivo acionar um motor DC com velocidade controlada.//Motor CC da bancada, CH5 - 5 e 6, liga em duas saidas PWM do arduino
+*  Author: kauanelb e willianads-max*/
+//Implementação de um sistema de controle com interface com a porta serial do computador que tem por objetivo acionar um motor DC com velocidade controlada.//Motor CC da bancada, CH5 - 5 e 6, liga em duas saidas PWM do arduino
+
 #define F_CPU 16000000UL
 #include <xc.h>
+#include <stdint.h>
+#include <avr/interrupt.h>
+
 
 // CONFIGURACAO DO PWM
 void PWM_config(){
@@ -18,6 +22,26 @@ void PWM_config(){
 	OCR0A = 0;
 
 	DDRD |= (1<<DDD6);
+}
+
+// DEFINIR PERCENTUAL DO PWM
+
+void PWM_setDuty(uint8_t percentual){
+
+	if(percentual == 0){
+
+		OCR0A = 0;
+	}
+
+	else if(percentual >= 100){
+
+		OCR0A = 255;
+	}
+
+	else{
+
+		OCR0A = (uint8_t)((percentual * 255) / 100);
+	}
 }
 
 // CONFIGURACAO DA UART
@@ -41,3 +65,4 @@ int main(void){
 	while(1){
 	}
 }
+
