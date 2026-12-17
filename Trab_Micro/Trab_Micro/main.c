@@ -44,6 +44,21 @@ void PWM_setDuty(uint8_t percentual){
 	}
 }
 
+// CONFIGURACAO DO SENSOR
+
+void Sensor_config(){
+
+	DDRD &= ~(1<<DDD2);
+
+	EICRA = (1<<ISC01)|(0<<ISC00);
+
+	EIFR = (1<<INTF0);
+
+	EIMSK |= (1<<INT0);
+}
+
+
+
 // CONFIGURACAO DA UART
 void UART_config(){
 
@@ -62,6 +77,8 @@ void UART_config(){
 int main(void){
 	PWM_config();
 	UART_config();
+	 Sensor_config();
+	 
 	while(1){
 	}
 }
