@@ -262,6 +262,24 @@ int main(void){
 			 }
 			 gMensagemPronta = 0;
 		 }
+		  if(gEnviaRelatorio){
+			  uint8_t percentualAtual;
+			  uint32_t velocidadeAtual;
+			   
+			   cli();
+			   
+			   percentualAtual = gCicloPWM;
+			   velocidadeAtual = gRPM;
+			   gEnviaRelatorio = 0;
+			   
+			   sei();
+			   
+			   UART_send_string("PWM: ");
+			   UART_send_number(percentualAtual);
+			   UART_send_string("% | RPM: ");
+			   UART_send_number(velocidadeAtual);
+			   UART_send_string("\r\n");
+		   }
 	}
 }
 	
